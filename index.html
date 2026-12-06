@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IAM Lab 3 Report · AD Security Assessment G2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15191c);--ink:light-dark(#15191c,#eceae4);--mute:light-dark(#6e6b64,#a9a59c);--rule:light-dark(#dad7cf,#33373b);--panel:light-dark(#faf8f4,#1c2125);--red:light-dark(#d9472b,#f0775e);--redt:light-dark(#fcefeb,#3a231d);--blue:light-dark(#3557a6,#8aa6e6);--bluet:light-dark(#eef2fa,#1f2740);--och:light-dark(#b57a06,#e2b14a);--ocht:light-dark(#f8ebcf,#3a3020);--teal:light-dark(#17798a,#5fbccc);--tealt:light-dark(#e4f1f3,#18313a);--grn:light-dark(#23805f,#5fd39a);--grnt:light-dark(#edf6f2,#18332a);--pur:light-dark(#8e3b8a,#d28ad0);--dark:#15191c;--ok:var(--grn);--warn:var(--och)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3.2vw,34px);font-weight:700;margin-bottom:14px}
+h3{font-size:20px;font-weight:600;margin:26px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--blue)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{border-bottom:1px solid var(--rule)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 0 0;color:var(--mute);font-size:15px}
+.meta b{color:var(--ink);font-weight:600}
+.lead{font-size:18px;margin-top:18px;max-width:78ch}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .scroll{display:flex;justify-content:safe center;gap:4px;align-items:center;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+#theme{margin-left:12px;flex:none;display:flex;gap:8px;align-items:center}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:10px 12px;border-radius:6px}
+nav a:hover,nav a:focus-visible{background:var(--panel);outline:none}
+.scroll{overflow-x:auto}
+.fig{border:1px solid var(--rule);border-radius:10px;background:var(--panel);padding:10px}
+.fig svg{display:block;width:100%;height:auto}
+svg text{font-family:Inter,system-ui,sans-serif;fill:var(--ink)}
+svg .lab{paint-order:stroke;stroke:var(--panel);stroke-width:5px;font-size:13px;fill:var(--blue);font-weight:500}
+svg .bandt{font-size:13px;fill:var(--mute);font-weight:600}
+.narrow{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{border:1px solid var(--rule);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{font-size:15px;margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td code,p code,li code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.nw{white-space:nowrap}
+.chip{display:inline-block;font-size:13px;padding:2px 8px;border-radius:20px;white-space:nowrap;font-weight:500}
+.done{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.todo{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.alt{background:var(--panel);border-block:1px solid var(--rule)}
+.qa{border-left:3px solid var(--blue);padding:2px 0 2px 18px;margin:22px 0}
+.qa h3{margin-top:0}
+.tree{font:14px/1.75 ui-monospace,Consolas,monospace;background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;overflow-x:auto;white-space:pre}
+.tree .ou{color:var(--blue);font-weight:600}.tree .t0{color:var(--red);font-weight:600}.tree .c{color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 28px;margin-top:20px}
+.step{display:flex;flex-direction:column;gap:10px}
+.step .n{font-family:Literata,Georgia,serif;font-size:15px;color:var(--red);font-weight:700}
+.step h3{margin:0;font-size:19px}
+.step p{font-size:15px;margin:0}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:8px;background:#000}
+figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.pending{border:2px dashed var(--warn);border-radius:8px;padding:22px 16px;color:var(--warn);font-size:14px;text-align:center;background:color-mix(in srgb,var(--warn) 6%,transparent)}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Consolas,monospace;overflow-x:auto;margin:0}
+.codehead{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px}
+button{font:inherit;font-size:14px;padding:10px 16px;min-height:44px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:70ch}
+footer{font-size:14px;color:var(--mute)}
+.eb{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--red);margin-bottom:10px}
+.c-blue{color:var(--blue)}.c-och{color:var(--och)}.c-grn{color:var(--grn)}.c-pur{color:var(--pur)}.c-teal{color:var(--teal)}.c-mute{color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero svg{width:100%;height:auto;max-height:300px}
+.grid3 .card:nth-child(6n+1){background:var(--redt)}.grid3 .card:nth-child(6n+2){background:var(--ocht)}.grid3 .card:nth-child(6n+3){background:var(--grnt)}.grid3 .card:nth-child(6n+4){background:var(--bluet)}.grid3 .card:nth-child(6n+5){background:var(--tealt)}.grid3 .card:nth-child(6n){background:var(--redt)}
+.grid3 .card h3{color:var(--ink)}
+.callout{background:var(--redt);border:1px solid color-mix(in srgb,var(--red) 30%,transparent);border-radius:10px;padding:14px 18px;margin-top:18px}.callout p{margin:0;max-width:none}
+.qa:nth-of-type(2n){border-left-color:var(--och)}
+.alt{background:var(--panel)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:220px}}
+.top .wrap{text-align:center}.top .lead{margin-inline:auto}.meta{justify-content:center}
+.wrap>h2,.wrap>h3{text-align:center}.wrap>h2+p{text-align:center;margin-inline:auto}
+@media(min-width:901px){nav .scroll{flex-wrap:wrap;overflow:visible}}
+@media(max-width:900px){.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.grid2,.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.wide{display:none}.narrow{display:block}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600;flex:none}}
+.nflow{display:flex;flex-direction:column;gap:6px}
+.nnode{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:var(--bg);font-size:14px}
+.nnode b{display:block;font-size:15px}
+.nnode.t0{border:2px solid var(--red);background:var(--redt)}
+.narr{font-size:13px;color:var(--blue);padding-left:14px;border-left:2px solid var(--blue);margin-left:16px}
+@page{size:A4;margin:12mm}@media print{nav,button,#theme{display:none}.band{padding:14px 0}.alt{background:none;border:0}.step,.card,figure,.qa,tr,.tree,.callout,.fig,.legend{break-inside:avoid}h2,h3{break-after:avoid;break-inside:avoid}h2{margin-top:6px}.tree{white-space:pre-wrap;font-size:12px}figure img{max-height:85mm;object-fit:contain}.top{border:0}}
+@media(prefers-reduced-motion:no-preference){.flow{stroke-dasharray:6 6;animation:dash 1.6s linear infinite}@keyframes dash{to{stroke-dashoffset:-24}}}
+
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px;text-align:left}
+.kpi{border:1px solid var(--rule);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.kpi b{display:block;font-family:Literata,Georgia,serif;font-size:21px;margin-bottom:4px}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.j{background:var(--grnt)}.kpi.m{background:var(--ocht)}.kpi.l{background:var(--redt)}
+.figrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:16px}
+.figrow.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.scen{border:1px solid var(--rule);border-radius:10px;padding:18px 20px;margin-top:22px;background:var(--bg)}
+.scen h3{margin-top:0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:20px;margin-right:8px}
+.tag.j{background:var(--grnt);color:var(--grn)}.tag.m{background:var(--ocht);color:var(--och)}.tag.l{background:var(--redt);color:var(--red)}
+.diff{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin:12px 0;font-size:14px}
+.diff div{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:var(--panel)}
+.diff i{font-style:normal;color:var(--blue);font-size:20px}
+@media(max-width:760px){.kpis,.figrow,.figrow.three{grid-template-columns:minmax(0,1fr)}.diff{grid-template-columns:minmax(0,1fr)}.diff i{transform:rotate(90deg);justify-self:center}}
+@media print{.figrow{grid-template-columns:repeat(2,minmax(0,1fr))}.scen{break-inside:auto}}
+
+.sev.h{background:var(--redt);color:var(--red)}.sev.m{background:var(--ocht);color:var(--och)}.sev.lo{background:var(--bluet);color:var(--blue)}.sev.i{background:var(--panel);color:var(--mute)}
+.grid3 .card p{line-height:1.55}
+</style>
+</head>
+<body>
+
+<header class="band top"><div class="wrap">
+ <h1>From a risk score of 50 to 13: hardening and auditing the lab.local Active Directory</h1>
+ <p class="lead">We hardened the domain controller first, then audited it with PingCastle. The first scan scored the domain 50/100 and found 8 high findings. We fixed all 8 and scanned again: the domain now scores 13/100, and only low risks we accept for a one-DC lab are left.</p>
+ <div class="meta">
+  <span>Lab 3 · <b>Directory Security Audit</b></span>
+  <span>Deliverable <b>AD_Security_Assessment_G2</b></span>
+  <span>Group <b>G2</b> · Ons Nagara, Wassim Saadli, Bilal El Eter, Moez Touil, Dhia Eddine Djebbi, Arij Ben Salem</span>
+  <span><b>ESPRIT</b> · 4CCE19 · 2026–2027</span>
+ </div>
+ <div class="kpis">
+  <div class="kpi l"><b>50 / 100 → 13 / 100</b><span>Domain Risk Level, first scan → last scan (PingCastle, lower is better)</span></div>
+  <div class="kpi m"><b>8 / 8 high findings fixed</b><span>Delegation, Protected Users, Schema Admins, Recycle Bin, machine quota, spooler, DC audit policy, LAPS</span></div>
+  <div class="kpi j"><b>4 / 4 hardening measures</b><span>NTLMv2 only, audit policy, password policies with a 16-character PSO, SMBv1 and RC4 disabled</span></div>
+ </div>
+</div></header>
+
+<nav aria-label="Sections"><div class="scroll">
+ <a href="#scope">Scope</a><a href="#method">Method</a><a href="#hardening">Hardening</a><a href="#audit">Initial audit</a><a href="#vulns">Vulnerabilities</a><a href="#risk">Risk analysis</a><a href="#plan">Remediation</a><a href="#compare">Comparison</a><a href="#compliance">Compliance</a><a href="#issues">Issues</a>
+ <button type="button" id="theme" aria-label="Switch between day and night mode"><span id="tico">☾</span><span id="tlab">Night mode</span></button>
+</div></nav>
+
+<section class="band" id="scope"><div class="wrap">
+ <h2>Scope: one forest, one domain controller, audited from the inside</h2>
+ <p>The audit covers the lab.local forest built in Lab 1 and used by midPoint in Lab 2: the domain schema, its objects, permissions, group policies and the domain controller itself. The audit ran as a Domain Admin on the DC, so PingCastle could read everything an attacker would want to read.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Component</th><th>Value</th><th>Role in the audit</th></tr></thead><tbody>
+<tr><td data-l="Component">Domain / forest</td><td data-l="Value"><code>lab.local</code>, one domain, no trust, about 245 objects</td><td data-l="Role in the audit">Audited perimeter</td></tr>
+<tr><td data-l="Component">Domain controller</td><td data-l="Value"><b>SRV-VDC</b> · Windows Server 2022 · 192.168.1.10 · site <code>Esprit-DC</code></td><td data-l="Role in the audit">Hardened, then scanned</td></tr>
+<tr><td data-l="Component">Policy object</td><td data-l="Value">Default Domain Policy (linked to the domain)</td><td data-l="Role in the audit">Carries every hardening setting, as in the lab statement</td></tr>
+<tr><td data-l="Component">Audit tool</td><td data-l="Value">PingCastle Community Edition, engine 4.1.2.0, healthcheck mode</td><td data-l="Role in the audit">Scores the domain on four indicators</td></tr>
+<tr><td data-l="Component">Dependent service</td><td data-l="Value">midPoint (Lab 2) bound as <code>midpoint-srv</code> over LDAPS 636</td><td data-l="Role in the audit">Re-tested after each risky change: it must keep working</td></tr>
+<tr><td data-l="Component">Audit date</td><td data-l="Value">3 December 2026 (run 1 and run 2)</td><td data-l="Role in the audit">Same day, same engine, so the scores compare</td></tr>
+</tbody></table></div>
+ <div class="callout"><p><b>Safety first:</b> a VMware snapshot <code>Before-Lab3</code> was taken before any change, and <code>After-Lab3</code> once the final score was reached. Every hardening step could be rolled back in seconds.</p></div>
+</div></section>
+
+<section class="band alt" id="method"><div class="wrap">
+ <h2>Method: the eight steps of an AD audit, applied in order</h2>
+ <p>We followed the audit cycle from the lab statement. Phase 1 of the lab covers the first steps on the configuration side, Phase 2 measures the result with PingCastle, and this report is the last step.</p>
+ <div class="fig" role="img" aria-label="The eight audit steps and where each one is done in this lab">
+<svg viewBox="0 0 1100 300" xmlns="http://www.w3.org/2000/svg">
+ <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs>
+ <g font-size="14">
+  <rect x="20" y="30" width="235" height="96" rx="10" fill="var(--bluet)" stroke="var(--blue)"/><text x="137" y="62" text-anchor="middle" font-weight="700">1 · Define the scope</text><text x="137" y="86" text-anchor="middle" font-size="12.5" fill="var(--mute)">lab.local, SRV-VDC, schema,</text><text x="137" y="104" text-anchor="middle" font-size="12.5" fill="var(--mute)">objects, ACLs, GPOs</text>
+  <rect x="290" y="30" width="235" height="96" rx="10" fill="var(--bluet)" stroke="var(--blue)"/><text x="407" y="62" text-anchor="middle" font-weight="700">2 · Gather information</text><text x="407" y="86" text-anchor="middle" font-size="12.5" fill="var(--mute)">architecture and configuration</text><text x="407" y="104" text-anchor="middle" font-size="12.5" fill="var(--mute)">from Labs 1 and 2</text>
+  <rect x="560" y="30" width="235" height="96" rx="10" fill="var(--ocht)" stroke="var(--och)"/><text x="677" y="62" text-anchor="middle" font-weight="700">3 · Analyze activity logs</text><text x="677" y="86" text-anchor="middle" font-size="12.5" fill="var(--mute)">audit policy + SACL,</text><text x="677" y="104" text-anchor="middle" font-size="12.5" fill="var(--mute)">events 4672, 4662, 5136–5141</text>
+  <rect x="830" y="30" width="250" height="96" rx="10" fill="var(--ocht)" stroke="var(--och)"/><text x="955" y="62" text-anchor="middle" font-weight="700">4 · Evaluate compliance</text><text x="955" y="86" text-anchor="middle" font-size="12.5" fill="var(--mute)">NTLM, Kerberos, LDAP,</text><text x="955" y="104" text-anchor="middle" font-size="12.5" fill="var(--mute)">ISO 27001, GDPR</text>
+  <rect x="830" y="180" width="250" height="96" rx="10" fill="var(--redt)" stroke="var(--red)"/><text x="955" y="212" text-anchor="middle" font-weight="700">5 · Identify vulnerabilities</text><text x="955" y="236" text-anchor="middle" font-size="12.5" fill="var(--mute)">PingCastle run 1:</text><text x="955" y="254" text-anchor="middle" font-size="12.5" fill="var(--mute)">50/100, 8 high findings</text>
+  <rect x="560" y="180" width="235" height="96" rx="10" fill="var(--redt)" stroke="var(--red)"/><text x="677" y="212" text-anchor="middle" font-weight="700">6 · Remediate</text><text x="677" y="236" text-anchor="middle" font-size="12.5" fill="var(--mute)">GPO and PowerShell fixes,</text><text x="677" y="254" text-anchor="middle" font-size="12.5" fill="var(--mute)">by priority</text>
+  <rect x="290" y="180" width="235" height="96" rx="10" fill="var(--grnt)" stroke="var(--grn)"/><text x="407" y="212" text-anchor="middle" font-weight="700">7 · Test and verify</text><text x="407" y="236" text-anchor="middle" font-size="12.5" fill="var(--mute)">PingCastle run 2: 13/100,</text><text x="407" y="254" text-anchor="middle" font-size="12.5" fill="var(--mute)">midPoint still connected</text>
+  <rect x="20" y="180" width="235" height="96" rx="10" fill="var(--grnt)" stroke="var(--grn)"/><text x="137" y="212" text-anchor="middle" font-weight="700">8 · Document and report</text><text x="137" y="236" text-anchor="middle" font-size="12.5" fill="var(--mute)">this report</text><text x="137" y="254" text-anchor="middle" font-size="12.5" fill="var(--mute)">AD_Security_Assessment_G2</text>
+ </g>
+ <g fill="none" stroke="var(--blue)" stroke-width="2" marker-end="url(#ar)">
+  <path d="M255 78H288"/><path d="M525 78H558"/><path d="M795 78H828"/><path d="M955 126V178"/><path d="M830 228H797"/><path d="M560 228H527"/><path d="M290 228H257"/>
+ </g>
+</svg></div>
+ <div class="legend"><span><i style="background:var(--bluet)"></i>Preparation</span><span><i style="background:var(--ocht)"></i>Phase 1, hardening and logging</span><span><i style="background:var(--redt)"></i>Phase 2, audit and fixes</span><span><i style="background:var(--grnt)"></i>Verification and report</span></div>
+</div></section>
+
+<section class="band" id="hardening"><div class="wrap">
+ <h2>Phase 1: hardening the domain before the audit</h2>
+ <p>All settings were made in the <b>Default Domain Policy</b> (Group Policy Management → lab.local → Default Domain Policy → Edit), then applied with <code>gpupdate /force</code> and checked on SRV-VDC. The four measures asked by the lab are all in place.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Measure</th><th>Setting applied</th><th>Proof on the DC</th><th>Status</th></tr></thead><tbody>
+<tr><td data-l="Measure">1 · NTLMv1 off, NTLMv2 minimum</td><td data-l="Setting applied">LAN Manager authentication level = <i>Send NTLMv2 response only. Refuse LM &amp; NTLM</i></td><td data-l="Proof on the DC"><code>LmCompatibilityLevel = 0x5</code></td><td data-l="Status"><span class="chip done">done</span></td></tr>
+<tr><td data-l="Measure">2 · Audit policy</td><td data-l="Setting applied">Account logon, logon, privilege use, directory service access, account management, policy change: Success + Failure; SACL on the domain</td><td data-l="Proof on the DC">Events 4672, 4662, 5136, 5137, 5139, 5141 logged</td><td data-l="Status"><span class="chip done">done</span></td></tr>
+<tr><td data-l="Measure">3 · Password policies + PSO</td><td data-l="Setting applied">Domain: 12 characters, complexity, history 24, lockout 5. PSO_Privileged: 16 characters for OU=Privileged</td><td data-l="Proof on the DC"><code>Get-ADUserResultantPasswordPolicy adm.ons</code> → 16</td><td data-l="Status"><span class="chip done">done</span></td></tr>
+<tr><td data-l="Measure">4 · SMBv1 and RC4 off</td><td data-l="Setting applied">SMB1 disabled and not installed; Kerberos limited to AES128, AES256 and future types</td><td data-l="Proof on the DC"><code>SupportedEncryptionTypes = 0x7ffffff8</code>, tickets AES-256</td><td data-l="Status"><span class="chip done">done</span></td></tr>
+</tbody></table></div>
+
+ <div class="qa"><h3>1 · Disable NTLMv1 and enforce NTLMv2 as the minimum</h3>
+  <p>NTLMv1 and LM responses can be cracked or relayed in minutes. Path: <i>Computer Configuration → Policies → Windows Settings → Security Settings → Local Policies → Security Options</i>.</p>
+  <div class="scroll"><table class=""><thead><tr><th>Policy</th><th>Value</th></tr></thead><tbody>
+<tr><td data-l="Policy">Network security: LAN Manager authentication level</td><td data-l="Value">Send NTLMv2 response only. Refuse LM &amp; NTLM</td></tr>
+<tr><td data-l="Policy">Network security: Do not store LAN Manager hash value on next password change</td><td data-l="Value">Enabled (already set by default)</td></tr>
+<tr><td data-l="Policy">Minimum session security for NTLM SSP based clients</td><td data-l="Value">Require NTLMv2 session security + 128-bit encryption</td></tr>
+<tr><td data-l="Policy">Minimum session security for NTLM SSP based servers</td><td data-l="Value">Require NTLMv2 session security + 128-bit encryption</td></tr>
+</tbody></table></div>
+  <div class="figrow"><figure><img src="img/ntlm-lmlevel.jpg" alt="LAN Manager authentication level set to NTLMv2 only, LM and NTLM refused" loading="lazy"><figcaption>Figure 1 · LAN Manager authentication level set to NTLMv2 only, LM and NTLM refused</figcaption></figure><figure><img src="img/ntlm-gpo.jpg" alt="The four NTLM settings defined in the Default Domain Policy" loading="lazy"><figcaption>Figure 2 · The four NTLM settings defined in the Default Domain Policy</figcaption></figure></div>
+  <div class="codehead"><b>Check on SRV-VDC</b><button type="button" data-copy="c1">Copy</button></div><pre id="c1">gpupdate /force
+reg query HKLM\SYSTEM\CurrentControlSet\Control\Lsa /v LmCompatibilityLevel</pre>
+  <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/ntlm-reg.jpg" alt="LmCompatibilityLevel = 0x5 on SRV-VDC: LM and NTLMv1 are refused" loading="lazy"><figcaption>Figure 3 · LmCompatibilityLevel = 0x5 on SRV-VDC: LM and NTLMv1 are refused</figcaption></figure></figure>
+ </div>
+
+ <div class="qa"><h3>2 · Enable the audit policy and audit the domain objects</h3>
+  <p>Path: <i>Security Settings → Local Policies → Audit Policy</i>. Six categories are audited in Success and Failure; object access, process tracking and system events stay Not Defined.</p>
+  <p>The policy alone is not enough for directory changes: events 5136 to 5141 are only written for objects that carry an auditing entry (SACL). We added one on the domain root: <b>Everyone · Success · This object and all descendant objects</b>, with Write all properties, Delete, Delete subtree, Create and Delete all child objects.</p>
+  <div class="figrow"><figure><img src="img/audit-gpo.jpg" alt="Audit Policy in the Default Domain Policy: six categories in Success and Failure" loading="lazy"><figcaption>Figure 4 · Audit Policy in the Default Domain Policy: six categories in Success and Failure</figcaption></figure><figure><img src="img/audit-sacl.jpg" alt="Auditing entry (SACL) added on the lab.local domain root" loading="lazy"><figcaption>Figure 5 · Auditing entry (SACL) added on the lab.local domain root</figcaption></figure></div>
+  <div class="codehead"><b>Policy check and test of the directory events with a throwaway OU and group</b><button type="button" data-copy="c2">Copy</button></div><pre id="c2">auditpol /get /category:&quot;DS Access&quot;
+New-ADOrganizationalUnit -Name &quot;AuditTest&quot; -Path &quot;DC=lab,DC=local&quot; -ProtectedFromAccidentalDeletion $false
+New-ADGroup -Name &quot;GG_AuditTest&quot; -GroupScope Global -Path &quot;OU=AuditTest,DC=lab,DC=local&quot;    # 5137
+Set-ADGroup &quot;GG_AuditTest&quot; -Description &quot;Lab 3 audit test&quot;                                  # 5136
+Move-ADObject (Get-ADGroup &quot;GG_AuditTest&quot;).DistinguishedName -TargetPath &quot;CN=Users,DC=lab,DC=local&quot;  # 5139
+Remove-ADGroup &quot;GG_AuditTest&quot; -Confirm:$false                                              # 5141
+Get-WinEvent -FilterHashtable @{LogName=&#x27;Security&#x27;; Id=5136,5137,5139,5141} -MaxEvents 20</pre>
+  <div class="figrow"><figure><img src="img/audit-auditpol.jpg" alt="Effective policy: the four DS Access subcategories in Success and Failure" loading="lazy"><figcaption>Figure 6 · Effective policy: the four DS Access subcategories in Success and Failure</figcaption></figure><figure><img src="img/audit-events.jpg" alt="One test, four kinds of event: created 5137, modified 5136, moved 5139, deleted 5141" loading="lazy"><figcaption>Figure 7 · One test, four kinds of event: created 5137, modified 5136, moved 5139, deleted 5141</figcaption></figure></div>
+  <div class="figrow"><figure><img src="img/audit-5136.jpg" alt="Event 5136 in detail: object CN=GG_AuditTest, class group, attribute changed, Directory Service Changes" loading="lazy"><figcaption>Figure 8 · Event 5136 in detail: object CN=GG_AuditTest, class group, attribute changed, Directory Service Changes</figcaption></figure><figure><img src="img/audit-viewer.jpg" alt="Event Viewer filtered on 5136: the changes appear with the task category Directory Service Changes" loading="lazy"><figcaption>Figure 9 · Event Viewer filtered on 5136: the changes appear with the task category Directory Service Changes</figcaption></figure></div>
+  <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/audit-4672.jpg" alt="Event 4672, special privileges assigned to a new logon, collected for every admin logon" loading="lazy"><figcaption>Figure 10 · Event 4672, special privileges assigned to a new logon, collected for every admin logon</figcaption></figure></figure>
+  <div class="scroll"><table class=""><thead><tr><th>Event ID</th><th>Meaning</th><th>Seen in the lab</th></tr></thead><tbody>
+<tr><td data-l="Event ID">4672</td><td data-l="Meaning">Special privileges assigned to new logon</td><td data-l="Seen in the lab">Yes, at each Administrator logon</td></tr>
+<tr><td data-l="Event ID">4662</td><td data-l="Meaning">An operation was performed on an object</td><td data-l="Seen in the lab">Yes, e.g. DELETE on the test group</td></tr>
+<tr><td data-l="Event ID">5136 / 5137</td><td data-l="Meaning">Directory service object modified / created</td><td data-l="Seen in the lab">Yes</td></tr>
+<tr><td data-l="Event ID">5139 / 5141</td><td data-l="Meaning">Directory service object moved / deleted</td><td data-l="Seen in the lab">Yes</td></tr>
+<tr><td data-l="Event ID">5138</td><td data-l="Meaning">Directory service object undeleted</td><td data-l="Seen in the lab">Only written when an object is restored</td></tr>
+</tbody></table></div>
+ </div>
+
+ <div class="qa"><h3>3 · Enforce password policies and a fine-grained policy for OU=Privileged</h3>
+  <p>Path: <i>Security Settings → Account Policies</i>. The domain policy covers every account; administrators get a stricter fine-grained policy (PSO).</p>
+  <div class="scroll"><table class=""><thead><tr><th>Setting</th><th>Domain policy</th><th>PSO_Privileged</th></tr></thead><tbody>
+<tr><td data-l="Setting">Minimum length</td><td data-l="Domain policy">12</td><td data-l="PSO_Privileged"><b>16</b></td></tr>
+<tr><td data-l="Setting">Complexity</td><td data-l="Domain policy">Enabled</td><td data-l="PSO_Privileged">Enabled</td></tr>
+<tr><td data-l="Setting">History</td><td data-l="Domain policy">24</td><td data-l="PSO_Privileged">24</td></tr>
+<tr><td data-l="Setting">Maximum / minimum age</td><td data-l="Domain policy">90 days / 1 day</td><td data-l="PSO_Privileged">60 days / 1 day</td></tr>
+<tr><td data-l="Setting">Lockout</td><td data-l="Domain policy">5 attempts, 15 min</td><td data-l="PSO_Privileged">3 attempts, 30 min</td></tr>
+<tr><td data-l="Setting">Reversible encryption</td><td data-l="Domain policy">Disabled</td><td data-l="PSO_Privileged">Disabled</td></tr>
+</tbody></table></div>
+  <div class="figrow"><figure><img src="img/pwd-policy.jpg" alt="Password Policy of the domain: 24 remembered, 90 days, 12 characters, complexity" loading="lazy"><figcaption>Figure 11 · Password Policy of the domain: 24 remembered, 90 days, 12 characters, complexity</figcaption></figure><figure><img src="img/pwd-lockout.jpg" alt="Account lockout: 5 invalid attempts, 15 minutes" loading="lazy"><figcaption>Figure 12 · Account lockout: 5 invalid attempts, 15 minutes</figcaption></figure></div>
+  <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/pwd-effective.jpg" alt="Effective default domain password policy read with Get-ADDefaultDomainPasswordPolicy" loading="lazy"><figcaption>Figure 13 · Effective default domain password policy read with Get-ADDefaultDomainPasswordPolicy</figcaption></figure></figure>
+  <p><b>A PSO cannot be linked to an OU</b>, only to users or global groups. We used the standard workaround: a <b>shadow group</b> GG_Privileged that holds the users of OU=Privileged, with the PSO applied to the group. The OU holds one dedicated admin account, <code>adm.ons</code>, member of Domain Admins.</p>
+  <div class="codehead"><b>OU, shadow group, admin account and PSO</b><button type="button" data-copy="c3">Copy</button></div><pre id="c3">New-ADOrganizationalUnit -Name &quot;Privileged&quot; -Path &quot;DC=lab,DC=local&quot;
+New-ADGroup -Name &quot;GG_Privileged&quot; -GroupScope Global -GroupCategory Security -Path &quot;OU=Privileged,DC=lab,DC=local&quot;
+New-ADUser -Name &quot;adm.ons&quot; -SamAccountName &quot;adm.ons&quot; -UserPrincipalName &quot;adm.ons@lab.local&quot; `
+  -Path &quot;OU=Privileged,DC=lab,DC=local&quot; -Enabled $true -AccountPassword (Read-Host -AsSecureString)
+Add-ADGroupMember &quot;Domain Admins&quot; -Members &quot;adm.ons&quot;
+Add-ADGroupMember &quot;GG_Privileged&quot; -Members &quot;adm.ons&quot;
+New-ADFineGrainedPasswordPolicy -Name &quot;PSO_Privileged&quot; -Precedence 10 -MinPasswordLength 16 `
+  -ComplexityEnabled $true -PasswordHistoryCount 24 -MinPasswordAge &quot;1.00:00:00&quot; -MaxPasswordAge &quot;60.00:00:00&quot; `
+  -LockoutThreshold 3 -LockoutDuration &quot;00:30:00&quot; -LockoutObservationWindow &quot;00:30:00&quot; `
+  -ReversibleEncryptionEnabled $false -ProtectedFromAccidentalDeletion $true
+Add-ADFineGrainedPasswordPolicySubject &quot;PSO_Privileged&quot; -Subjects &quot;GG_Privileged&quot;
+Get-ADUserResultantPasswordPolicy -Identity &quot;adm.ons&quot;</pre>
+  <div class="figrow"><figure><img src="img/pso-ou.jpg" alt="OU=Privileged holds the admin account adm.ons and the shadow group GG_Privileged" loading="lazy"><figcaption>Figure 14 · OU=Privileged holds the admin account adm.ons and the shadow group GG_Privileged</figcaption></figure><figure><img src="img/pso-admin.jpg" alt="adm.ons created and added to the shadow group" loading="lazy"><figcaption>Figure 15 · adm.ons created and added to the shadow group</figcaption></figure></div>
+  <div class="figrow"><figure><img src="img/pso-create.jpg" alt="PSO_Privileged created: 16 characters, complexity, applies to GG_Privileged" loading="lazy"><figcaption>Figure 16 · PSO_Privileged created: 16 characters, complexity, applies to GG_Privileged</figcaption></figure><figure><img src="img/pso-resultant.jpg" alt="Resultant policy of adm.ons is PSO_Privileged, not the 12-character domain policy" loading="lazy"><figcaption>Figure 17 · Resultant policy of adm.ons is PSO_Privileged, not the 12-character domain policy</figcaption></figure></div>
+ </div>
+
+ <div class="qa"><h3>4 · Disable legacy protocols: SMBv1 and RC4 for Kerberos</h3>
+  <p><b>SMBv1</b> (the protocol used by WannaCry) was already off on Windows Server 2022: the server refuses it and the FS-SMB1 feature is not installed. We checked both.</p>
+  <div class="codehead"><b>SMBv1 check</b><button type="button" data-copy="c4">Copy</button></div><pre id="c4">Get-SmbServerConfiguration | Select-Object EnableSMB1Protocol, EnableSMB2Protocol
+Get-WindowsFeature FS-SMB1 | Format-Table DisplayName, Name, InstallState</pre>
+  <div class="figrow"><figure><img src="img/smb-config.jpg" alt="SMB server: EnableSMB1Protocol False, SMB2 True" loading="lazy"><figcaption>Figure 18 · SMB server: EnableSMB1Protocol False, SMB2 True</figcaption></figure><figure><img src="img/smb-feature.jpg" alt="FS-SMB1 is Available, meaning not installed" loading="lazy"><figcaption>Figure 19 · FS-SMB1 is Available, meaning not installed</figcaption></figure></div>
+  <p><b>RC4</b> Kerberos tickets can be cracked offline (Kerberoasting). In <i>Security Options → Network security: Configure encryption types allowed for Kerberos</i>, only AES128_HMAC_SHA1, AES256_HMAC_SHA1 and Future encryption types are ticked; DES and RC4_HMAC_MD5 are not. After a restart, <code>klist</code> shows AES-256 tickets only.</p>
+  <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/krb-gpo.jpg" alt="Kerberos encryption types: AES only, RC4 and DES disabled" loading="lazy"><figcaption>Figure 20 · Kerberos encryption types: AES only, RC4 and DES disabled</figcaption></figure></figure>
+  <div class="figrow"><figure><img src="img/krb-reg.jpg" alt="SupportedEncryptionTypes = 0x7ffffff8 (AES128 + AES256 + future types)" loading="lazy"><figcaption>Figure 21 · SupportedEncryptionTypes = 0x7ffffff8 (AES128 + AES256 + future types)</figcaption></figure><figure><img src="img/krb-klist.jpg" alt="After the restart: TGT and session key in AES-256-CTS-HMAC-SHA1-96" loading="lazy"><figcaption>Figure 22 · After the restart: TGT and session key in AES-256-CTS-HMAC-SHA1-96</figcaption></figure></div>
+ </div>
+
+ <h3>Phase 1 checked end to end</h3>
+ <p><code>gpresult /h</code> confirms that the Default Domain Policy is applied to SRV-VDC without error, and the midPoint connection test from Lab 2 stays green: LDAPS binds are not affected by the NTLM and RC4 changes.</p>
+ <div class="figrow"><figure><img src="img/gpresult.jpg" alt="gpresult on SRV-VDC: Default Domain Policy in the applied GPOs" loading="lazy"><figcaption>Figure 23 · gpresult on SRV-VDC: Default Domain Policy in the applied GPOs</figcaption></figure><figure><img src="img/midpoint-p1.jpg" alt="midPoint test connection to AD after Phase 1: every check green" loading="lazy"><figcaption>Figure 24 · midPoint test connection to AD after Phase 1: every check green</figcaption></figure></div>
+</div></section>
+
+<section class="band alt" id="audit"><div class="wrap">
+ <h2>Audit results from PingCastle: initial score 50/100</h2>
+ <p>PingCastle Community Edition needs no installation. It was unzipped into <code>C:\Lab3\PingCastle</code> on SRV-VDC and run in healthcheck mode. Each report was renamed right away (run1, run2) so the next scan would not overwrite it.</p>
+ <div class="codehead"><b>Healthcheck run</b><button type="button" data-copy="c5">Copy</button></div><pre id="c5">cd C:\Lab3\PingCastle
+.\PingCastle.exe --healthcheck --server lab.local
+Rename-Item .\ad_hc_lab.local.html ad_hc_lab.local_run1.html
+Rename-Item .\ad_hc_lab.local.xml  ad_hc_lab.local_run1.xml</pre>
+ <div class="figrow"><figure><img src="img/pc-folder.jpg" alt="PingCastle unpacked on the DC: a standalone executable" loading="lazy"><figcaption>Figure 25 · PingCastle unpacked on the DC: a standalone executable</figcaption></figure><figure><img src="img/pc-scan.jpg" alt="Run 1 completed in under two minutes; HTML and XML reports generated" loading="lazy"><figcaption>Figure 26 · Run 1 completed in under two minutes; HTML and XML reports generated</figcaption></figure></div>
+ <h3>Initial security score and risk level</h3>
+ <p>The Domain Risk Level is the <b>highest</b> of the four indicator scores. Privileged Accounts reached 50, so the domain scored <b>50/100</b>: in PingCastle's legend, above 30 means major risks are present.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Indicator</th><th>What it measures</th><th>Score</th><th>Rules matched</th></tr></thead><tbody>
+<tr><td data-l="Indicator">Stale Objects</td><td data-l="What it measures">User and computer objects, network declaration, object settings</td><td data-l="Score">15 / 100</td><td data-l="Rules matched">2 scored + 6 informative</td></tr>
+<tr><td data-l="Indicator"><b>Privileged Accounts</b></td><td data-l="What it measures">Administrators and their protection</td><td data-l="Score"><b class="c-och">50 / 100</b></td><td data-l="Rules matched">4 scored + 1 informative</td></tr>
+<tr><td data-l="Indicator">Trusts</td><td data-l="What it measures">Links to other forests</td><td data-l="Score">0 / 100</td><td data-l="Rules matched">0 (no trust)</td></tr>
+<tr><td data-l="Indicator">Anomalies</td><td data-l="What it measures">Specific security control points</td><td data-l="Score">48 / 100</td><td data-l="Rules matched">7 scored + 9 informative</td></tr>
+<tr><td data-l="Indicator"><b>Domain Risk Level</b></td><td data-l="What it measures">Maximum of the four</td><td data-l="Score"><b class="c-och">50 / 100</b></td><td data-l="Rules matched">13 scored rules</td></tr>
+</tbody></table></div>
+ <div class="figrow"><figure><img src="img/r1-indicators.jpg" alt="Run 1 indicators: Domain Risk Level 50/100 (Stale 15, Privileged 50, Trusts 0, Anomalies 48)" loading="lazy"><figcaption>Figure 27 · Run 1 indicators: Domain Risk Level 50/100 (Stale 15, Privileged 50, Trusts 0, Anomalies 48)</figcaption></figure><figure><img src="img/r1-riskmodel.jpg" alt="Run 1 risk model: orange cells for account take over, irreversible change and pass-the-credential" loading="lazy"><figcaption>Figure 28 · Run 1 risk model: orange cells for account take over, irreversible change and pass-the-credential</figcaption></figure></div>
+ <div class="figrow"><figure><img src="img/r1-stale.jpg" alt="Run 1, Stale Objects: machine account quota (+10) and missing DC subnet (+5)" loading="lazy"><figcaption>Figure 29 · Run 1, Stale Objects: machine account quota (+10) and missing DC subnet (+5)</figcaption></figure><figure><img src="img/r1-anomalies.jpg" alt="Run 1, Anomalies: LAPS (+15), DC audit policy (+10), print spooler (+10) and lower findings" loading="lazy"><figcaption>Figure 30 · Run 1, Anomalies: LAPS (+15), DC audit policy (+10), print spooler (+10) and lower findings</figcaption></figure></div>
+</div></section>
+
+<section class="band" id="vulns"><div class="wrap">
+ <h2>Identified vulnerabilities, by PingCastle category</h2>
+ <p>We used the lab legend to rank each rule by its points: <b>critical</b> above 30, <b>high</b> from 10 to 30, <b>medium</b> from 5 to 9, <b>low</b> under 5. No single rule was critical; eight were high.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Category</th><th>Rule ID</th><th>Finding in run 1</th><th>Points</th><th>Severity</th></tr></thead><tbody>
+<tr><td data-l="Category">Privileged Accounts</td><td data-l="Rule ID"><code>P-Delegated</code></td><td data-l="Finding in run 1">Administrator and adm.ons not marked "sensitive and cannot be delegated"</td><td data-l="Points">20</td><td data-l="Severity"><span class="chip sev h">High</span></td></tr>
+<tr><td data-l="Category">Privileged Accounts</td><td data-l="Rule ID"><code>P-ProtectedUsers</code></td><td data-l="Finding in run 1">2 admins outside the Protected Users group</td><td data-l="Points">10</td><td data-l="Severity"><span class="chip sev h">High</span></td></tr>
+<tr><td data-l="Category">Privileged Accounts</td><td data-l="Rule ID"><code>P-SchemaAdmin</code></td><td data-l="Finding in run 1">Schema Admins not empty (Administrator)</td><td data-l="Points">10</td><td data-l="Severity"><span class="chip sev h">High</span></td></tr>
+<tr><td data-l="Category">Privileged Accounts</td><td data-l="Rule ID"><code>P-RecycleBin</code></td><td data-l="Finding in run 1">AD Recycle Bin not enabled</td><td data-l="Points">10</td><td data-l="Severity"><span class="chip sev h">High</span></td></tr>
+<tr><td data-l="Category">Anomalies</td><td data-l="Rule ID"><code>A-LAPS-Not-Installed</code></td><td data-l="Finding in run 1">No LAPS to manage local administrator passwords</td><td data-l="Points">15</td><td data-l="Severity"><span class="chip sev h">High</span></td></tr>
+<tr><td data-l="Category">Anomalies</td><td data-l="Rule ID"><code>A-AuditDC</code></td><td data-l="Finding in run 1">DC audit policy misses 13 advanced subcategories (Kerberos, logon, process creation…)</td><td data-l="Points">10</td><td data-l="Severity"><span class="chip sev h">High</span></td></tr>
+<tr><td data-l="Category">Anomalies</td><td data-l="Rule ID"><code>A-DC-Spooler</code></td><td data-l="Finding in run 1">Print Spooler reachable on the DC</td><td data-l="Points">10</td><td data-l="Severity"><span class="chip sev h">High</span></td></tr>
+<tr><td data-l="Category">Stale Objects</td><td data-l="Rule ID"><code>S-ADRegistration</code></td><td data-l="Finding in run 1">Any user can join up to 10 computers (MachineAccountQuota = 10)</td><td data-l="Points">10</td><td data-l="Severity"><span class="chip sev h">High</span></td></tr>
+<tr><td data-l="Category">Stale Objects</td><td data-l="Rule ID"><code>S-DC-SubnetMissing</code></td><td data-l="Finding in run 1">DC IP 192.168.1.10 not in any declared subnet</td><td data-l="Points">5</td><td data-l="Severity"><span class="chip sev m">Medium</span></td></tr>
+<tr><td data-l="Category">Anomalies</td><td data-l="Rule ID"><code>A-HardenedPaths</code></td><td data-l="Finding in run 1">No hardened UNC path for SYSVOL and NETLOGON</td><td data-l="Points">5</td><td data-l="Severity"><span class="chip sev m">Medium</span></td></tr>
+<tr><td data-l="Category">Anomalies</td><td data-l="Rule ID"><code>A-NotEnoughDC</code></td><td data-l="Finding in run 1">Only one domain controller</td><td data-l="Points">5</td><td data-l="Severity"><span class="chip sev m">Medium</span></td></tr>
+<tr><td data-l="Category">Anomalies</td><td data-l="Rule ID"><code>A-PreWin2000Other</code></td><td data-l="Finding in run 1">Pre-Windows 2000 Compatible Access group modified</td><td data-l="Points">2</td><td data-l="Severity"><span class="chip sev lo">Low</span></td></tr>
+<tr><td data-l="Category">Anomalies</td><td data-l="Rule ID"><code>A-WeakRSARootCert2</code></td><td data-l="Finding in run 1">One trusted certificate with a relatively weak RSA key</td><td data-l="Points">1</td><td data-l="Severity"><span class="chip sev lo">Low</span></td></tr>
+<tr><td data-l="Category">Trusts</td><td data-l="Rule ID">—</td><td data-l="Finding in run 1">No trust, nothing to report</td><td data-l="Points">0</td><td data-l="Severity"><span class="chip sev i">None</span></td></tr>
+</tbody></table></div>
+ <h3>Informative rules (0 points)</h3>
+ <p>PingCastle also listed 16 informative rules that do not change the score: LLMNR not disabled by GPO, LDAPS still accepting TLS 1.0/1.1, no NetCease, DsHeuristics mitigation for CVE-2021-42291 not set, anonymous rootDSE binding, PowerShell logging incomplete, Authenticated Users in Pre-Windows 2000 Compatible Access and in DNS record creation, no service-account password policy, Kerberos armoring, Defender ASR, script and Terminal Services GPOs, and OUs without accidental-deletion protection. They feed the long-term part of the remediation plan.</p>
+ <h3>Effect of Phase 1 on the first scan</h3>
+ <p>Run 1 has no finding about NTLMv1 or LM, SMBv1, RC4 or the domain password policy: those are exactly the areas Phase 1 hardened before the scan. What PingCastle found is what Phase 1 did not cover.</p>
+</div></section>
+
+<section class="band alt" id="risk"><div class="wrap">
+ <h2>Risk analysis: what an attacker could do with each finding</h2>
+ <p>Each high finding maps to a known attack path. Likelihood is for an attacker who already holds one domain user account, the usual starting point after a phishing email.</p>
+ <div class="grid3">
+  <div class="card"><h3>P-Delegated · Protected Users</h3><p><b>Attack:</b> a server trusted for delegation receives an admin's Kerberos ticket and reuses it to impersonate that admin anywhere. Admin hashes cached outside Protected Users can be stolen and replayed.<br><b>Impact:</b> domain takeover. <b>Likelihood:</b> medium.</p></div>
+  <div class="card"><h3>A-DC-Spooler</h3><p><b>Attack:</b> "PrinterBug": any user forces the DC to authenticate to a machine with unconstrained delegation, captures the DC's ticket and runs DCSync to dump every password hash.<br><b>Impact:</b> full compromise. <b>Likelihood:</b> high, public tools exist.</p></div>
+  <div class="card"><h3>S-ADRegistration</h3><p><b>Attack:</b> any user creates up to 10 computer accounts, the foothold for relay attacks such as resource-based constrained delegation, and rogue machines in the domain.<br><b>Impact:</b> privilege escalation. <b>Likelihood:</b> high.</p></div>
+  <div class="card"><h3>A-LAPS-Not-Installed</h3><p><b>Attack:</b> when every workstation shares the same local admin password, one stolen hash opens all of them (pass-the-hash, lateral movement).<br><b>Impact:</b> fast spread across machines. <b>Likelihood:</b> high in real fleets.</p></div>
+  <div class="card"><h3>A-AuditDC</h3><p><b>Attack:</b> without Kerberos, logon and process-creation events, Kerberoasting, brute force or malicious tools on the DC leave no trace.<br><b>Impact:</b> attacks go undetected and cannot be investigated. <b>Likelihood:</b> certain blind spot.</p></div>
+  <div class="card"><h3>P-SchemaAdmin · P-RecycleBin</h3><p><b>Attack or error:</b> a permanent member of Schema Admins makes irreversible schema changes possible; without the Recycle Bin, a deleted OU loses its attributes and group links.<br><b>Impact:</b> availability, possibly a forest rebuild. <b>Likelihood:</b> low, but severe.</p></div>
+ </div>
+ <h3>Risk matrix of the high findings (before remediation)</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Finding</th><th>Confidentiality</th><th>Integrity</th><th>Availability</th><th>Overall risk</th></tr></thead><tbody>
+<tr><td data-l="Finding">A-DC-Spooler</td><td data-l="Confidentiality">High</td><td data-l="Integrity">High</td><td data-l="Availability">Medium</td><td data-l="Overall risk"><span class="chip sev h">Critical path</span></td></tr>
+<tr><td data-l="Finding">P-Delegated / P-ProtectedUsers</td><td data-l="Confidentiality">High</td><td data-l="Integrity">High</td><td data-l="Availability">Medium</td><td data-l="Overall risk"><span class="chip sev h">High</span></td></tr>
+<tr><td data-l="Finding">S-ADRegistration</td><td data-l="Confidentiality">Medium</td><td data-l="Integrity">High</td><td data-l="Availability">Low</td><td data-l="Overall risk"><span class="chip sev h">High</span></td></tr>
+<tr><td data-l="Finding">A-LAPS-Not-Installed</td><td data-l="Confidentiality">High</td><td data-l="Integrity">Medium</td><td data-l="Availability">Low</td><td data-l="Overall risk"><span class="chip sev h">High</span></td></tr>
+<tr><td data-l="Finding">A-AuditDC</td><td data-l="Confidentiality">Medium</td><td data-l="Integrity">Medium</td><td data-l="Availability">Low</td><td data-l="Overall risk"><span class="chip sev m">Medium</span></td></tr>
+<tr><td data-l="Finding">P-SchemaAdmin / P-RecycleBin</td><td data-l="Confidentiality">Low</td><td data-l="Integrity">High</td><td data-l="Availability">High</td><td data-l="Overall risk"><span class="chip sev m">Medium</span></td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="plan"><div class="wrap">
+ <h2>Remediation plan: eight high findings fixed, the rest scheduled by priority</h2>
+ <p>Priority levels: <b>P1</b> fix now (high, direct path to domain takeover), <b>P2</b> fix within the month (high, needs a change in the environment), <b>P3</b> plan (medium and low). Each fix was checked on the DC before the next scan.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Priority</th><th>Rule</th><th>Recommended action</th><th>Status</th></tr></thead><tbody>
+<tr><td data-l="Priority"><span class="chip sev h">P1</span></td><td data-l="Rule">A-DC-Spooler</td><td data-l="Recommended action">Stop the Print Spooler on the DC and set it to Disabled</td><td data-l="Status"><span class="chip done">done</span></td></tr>
+<tr><td data-l="Priority"><span class="chip sev h">P1</span></td><td data-l="Rule">P-Delegated</td><td data-l="Recommended action">Mark Administrator and adm.ons "sensitive and cannot be delegated"</td><td data-l="Status"><span class="chip done">done</span></td></tr>
+<tr><td data-l="Priority"><span class="chip sev h">P1</span></td><td data-l="Rule">P-ProtectedUsers</td><td data-l="Recommended action">Add both admins to Protected Users, then re-test midPoint</td><td data-l="Status"><span class="chip done">done</span></td></tr>
+<tr><td data-l="Priority"><span class="chip sev h">P1</span></td><td data-l="Rule">S-ADRegistration</td><td data-l="Recommended action">Set ms-DS-MachineAccountQuota to 0</td><td data-l="Status"><span class="chip done">done</span></td></tr>
+<tr><td data-l="Priority"><span class="chip sev h">P1</span></td><td data-l="Rule">P-SchemaAdmin</td><td data-l="Recommended action">Empty Schema Admins; add a member only for a schema change, then remove it</td><td data-l="Status"><span class="chip done">done</span></td></tr>
+<tr><td data-l="Priority"><span class="chip sev m">P2</span></td><td data-l="Rule">P-RecycleBin</td><td data-l="Recommended action">Enable the AD Recycle Bin (irreversible, no downside)</td><td data-l="Status"><span class="chip done">done</span></td></tr>
+<tr><td data-l="Priority"><span class="chip sev m">P2</span></td><td data-l="Rule">A-AuditDC</td><td data-l="Recommended action">Configure the Advanced Audit Policy with the 17 subcategories expected on a DC</td><td data-l="Status"><span class="chip done">done</span></td></tr>
+<tr><td data-l="Priority"><span class="chip sev m">P2</span></td><td data-l="Rule">A-LAPS-Not-Installed</td><td data-l="Recommended action">Install LAPS, extend the schema, enable it by GPO</td><td data-l="Status"><span class="chip done">done</span></td></tr>
+<tr><td data-l="Priority"><span class="chip sev m">P2</span></td><td data-l="Rule">S-DC-SubnetMissing</td><td data-l="Recommended action">Declare 192.168.1.0/24 in site Esprit-DC</td><td data-l="Status"><span class="chip done">done</span></td></tr>
+<tr><td data-l="Priority"><span class="chip sev lo">P3</span></td><td data-l="Rule">A-HardenedPaths</td><td data-l="Recommended action">GPO Hardened UNC Paths: <code>\\*\SYSVOL</code> and <code>\\*\NETLOGON</code> with RequireMutualAuthentication=1, RequireIntegrity=1</td><td data-l="Status"><span class="chip todo">planned</span></td></tr>
+<tr><td data-l="Priority"><span class="chip sev lo">P3</span></td><td data-l="Rule">A-NotEnoughDC</td><td data-l="Recommended action">Add a second DC in production; accepted risk in the lab</td><td data-l="Status"><span class="chip todo">accepted</span></td></tr>
+<tr><td data-l="Priority"><span class="chip sev lo">P3</span></td><td data-l="Rule">A-PreWin2000Other</td><td data-l="Recommended action">Restore the default membership of Pre-Windows 2000 Compatible Access</td><td data-l="Status"><span class="chip todo">planned</span></td></tr>
+<tr><td data-l="Priority"><span class="chip sev lo">P3</span></td><td data-l="Rule">A-WeakRSARootCert2</td><td data-l="Recommended action">Renew the certificate with a 2048-bit or larger key</td><td data-l="Status"><span class="chip todo">planned</span></td></tr>
+<tr><td data-l="Priority"><span class="chip sev lo">P3</span></td><td data-l="Rule">Informative rules</td><td data-l="Recommended action">Disable LLMNR and TLS 1.0/1.1, enable PowerShell logging, NetCease, service-account policy of 20 characters</td><td data-l="Status"><span class="chip todo">planned</span></td></tr>
+</tbody></table></div>
+
+ <div class="scen"><h3><span class="tag l">Fix batch 1</span>six fixes in one PowerShell block</h3>
+  <div class="codehead"><b>Machine quota, subnet, Recycle Bin, Schema Admins, spooler, delegation flag</b><button type="button" data-copy="c6">Copy</button></div><pre id="c6">Set-ADDomain lab.local -Replace @{&quot;ms-DS-MachineAccountQuota&quot;=&quot;0&quot;}
+New-ADReplicationSubnet -Name &quot;192.168.1.0/24&quot; -Site &quot;Esprit-DC&quot;
+Enable-ADOptionalFeature &#x27;Recycle Bin Feature&#x27; -Scope ForestOrConfigurationSet -Target lab.local -Confirm:$false
+Remove-ADGroupMember &quot;Schema Admins&quot; -Members &quot;Administrator&quot; -Confirm:$false
+Stop-Service Spooler -Force; Set-Service Spooler -StartupType Disabled
+Set-ADUser &quot;Administrator&quot; -AccountNotDelegated $true
+Set-ADUser &quot;adm.ons&quot; -AccountNotDelegated $true</pre>
+  <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/fix-batch1.jpg" alt="The six fixes applied on SRV-VDC (the yellow warning confirms the Recycle Bin is irreversible)" loading="lazy"><figcaption>Figure 31 · The six fixes applied on SRV-VDC (the yellow warning confirms the Recycle Bin is irreversible)</figcaption></figure></figure>
+  <div class="figrow"><figure><img src="img/fix-verify1.jpg" alt="Proof: MachineAccountQuota 0, subnet 192.168.1.0/24 in site Esprit-DC, Recycle Bin enabled" loading="lazy"><figcaption>Figure 32 · Proof: MachineAccountQuota 0, subnet 192.168.1.0/24 in site Esprit-DC, Recycle Bin enabled</figcaption></figure><figure><img src="img/fix-verify2.jpg" alt="Proof: Schema Admins empty (no output), Spooler Stopped and Disabled, Administrator and adm.ons not delegable" loading="lazy"><figcaption>Figure 33 · Proof: Schema Admins empty (no output), Spooler Stopped and Disabled, Administrator and adm.ons not delegable</figcaption></figure></div>
+ </div>
+
+ <div class="scen"><h3><span class="tag l">Fix batch 2</span>admins in Protected Users, midPoint still working</h3>
+  <p>Protected Users blocks NTLM, RC4 and delegation for its members. midPoint binds with its own service account over LDAPS, so we tested it right after the change: the connection stayed green.</p>
+  <div class="codehead"><b>Protected Users</b><button type="button" data-copy="c7">Copy</button></div><pre id="c7">Add-ADGroupMember &quot;Protected Users&quot; -Members &quot;adm.ons&quot;,&quot;Administrator&quot;
+Get-ADGroupMember &quot;Protected Users&quot;</pre>
+  <div class="figrow"><figure><img src="img/fix-protected.jpg" alt="Administrator and adm.ons are members of Protected Users" loading="lazy"><figcaption>Figure 34 · Administrator and adm.ons are members of Protected Users</figcaption></figure><figure><img src="img/midpoint-p2.jpg" alt="midPoint test connection after the change: every check still green" loading="lazy"><figcaption>Figure 35 · midPoint test connection after the change: every check still green</figcaption></figure></div>
+ </div>
+
+ <div class="scen"><h3><span class="tag m">Fix batch 3</span>Advanced Audit Policy on the DC</h3>
+  <p>PingCastle checks the <b>advanced</b> audit configuration. Once advanced subcategories are defined, Windows ignores the basic Audit Policy of Phase 1, so the full set was defined again here, including both DS Access subcategories to keep events 5136 to 5141. Path: <i>Security Settings → Advanced Audit Policy Configuration → Audit Policies</i>.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Folder</th><th>Subcategories</th><th>Setting</th></tr></thead><tbody>
+<tr><td data-l="Folder">Account Logon</td><td data-l="Subcategories">Credential Validation, Kerberos Authentication Service, Kerberos Service Ticket Operations</td><td data-l="Setting">Success and Failure</td></tr>
+<tr><td data-l="Folder">Account Management</td><td data-l="Subcategories">Computer Account, Security Group / User Account Management</td><td data-l="Setting">Success / Success and Failure</td></tr>
+<tr><td data-l="Folder">Detailed Tracking</td><td data-l="Subcategories">DPAPI Activity, Process Creation</td><td data-l="Setting">Success</td></tr>
+<tr><td data-l="Folder">DS Access</td><td data-l="Subcategories">Directory Service Access, Directory Service Changes</td><td data-l="Setting">Success and Failure</td></tr>
+<tr><td data-l="Folder">Logon/Logoff</td><td data-l="Subcategories">Logon (S+F), Logoff, Special Logon</td><td data-l="Setting">Success (+ Failure)</td></tr>
+<tr><td data-l="Folder">Policy Change</td><td data-l="Subcategories">Audit Policy Change (S+F), Authentication Policy Change</td><td data-l="Setting">Success (+ Failure)</td></tr>
+<tr><td data-l="Folder">Privilege Use</td><td data-l="Subcategories">Sensitive Privilege Use</td><td data-l="Setting">Success and Failure</td></tr>
+<tr><td data-l="Folder">System</td><td data-l="Subcategories">Security System Extension</td><td data-l="Setting">Success</td></tr>
+</tbody></table></div>
+  <div class="figrow"><figure><img src="img/adv-logon.jpg" alt="Account Logon: credential validation and Kerberos in Success and Failure" loading="lazy"><figcaption>Figure 36 · Account Logon: credential validation and Kerberos in Success and Failure</figcaption></figure><figure><img src="img/adv-acctmgmt.jpg" alt="Account Management: computer, security group and user accounts" loading="lazy"><figcaption>Figure 37 · Account Management: computer, security group and user accounts</figcaption></figure></div>
+  <div class="figrow"><figure><img src="img/adv-dsaccess.jpg" alt="DS Access: directory service access and changes kept" loading="lazy"><figcaption>Figure 38 · DS Access: directory service access and changes kept</figcaption></figure><figure><img src="img/adv-logonoff.jpg" alt="Logon/Logoff: logon, logoff and special logon" loading="lazy"><figcaption>Figure 39 · Logon/Logoff: logon, logoff and special logon</figcaption></figure></div>
+  <div class="figrow"><figure><img src="img/adv-tracking.jpg" alt="Detailed Tracking: DPAPI activity and process creation" loading="lazy"><figcaption>Figure 40 · Detailed Tracking: DPAPI activity and process creation</figcaption></figure><figure><img src="img/adv-policy.jpg" alt="Policy Change: audit policy and authentication policy changes" loading="lazy"><figcaption>Figure 41 · Policy Change: audit policy and authentication policy changes</figcaption></figure></div>
+  <div class="figrow"><figure><img src="img/adv-priv.jpg" alt="Privilege Use: sensitive privilege use" loading="lazy"><figcaption>Figure 42 · Privilege Use: sensitive privilege use</figcaption></figure><figure><img src="img/adv-system.jpg" alt="System: security system extension" loading="lazy"><figcaption>Figure 43 · System: security system extension</figcaption></figure></div>
+  <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/adv-auditpol.jpg" alt="auditpol on the DC: all 17 subcategories active" loading="lazy"><figcaption>Figure 44 · auditpol on the DC: all 17 subcategories active</figcaption></figure></figure>
+ </div>
+
+ <div class="scen"><h3><span class="tag m">Fix batch 4</span>LAPS: schema, temporary Schema Admins rights, GPO</h3>
+  <p>The DC lacks the April 2023 update that brings Windows LAPS, so we installed <b>Microsoft LAPS</b> (LAPS.x64.msi, management tools and GPO template). Extending the schema needs Schema Admins, which we had just emptied: Administrator was added, signed in again to get the new token, ran the update, and was removed straight after. This is the practice PingCastle recommends for P-SchemaAdmin.</p>
+  <div class="codehead"><b>Schema extension with temporary rights</b><button type="button" data-copy="c8">Copy</button></div><pre id="c8">Add-ADGroupMember &quot;Schema Admins&quot; -Members &quot;Administrator&quot;
+# sign out and sign in again, then:
+Import-Module AdmPwd.PS
+Update-AdmPwdADSchema
+Remove-ADGroupMember &quot;Schema Admins&quot; -Members &quot;Administrator&quot; -Confirm:$false
+Get-ADGroupMember &quot;Schema Admins&quot;</pre>
+  <div class="figrow"><figure><img src="img/laps-module.jpg" alt="AdmPwd.PS module installed with the LAPS management tools" loading="lazy"><figcaption>Figure 45 · AdmPwd.PS module installed with the LAPS management tools</figcaption></figure><figure><img src="img/laps-schema.jpg" alt="Schema extended (ms-Mcs-AdmPwd, ms-Mcs-AdmPwdExpirationTime) and Schema Admins emptied again" loading="lazy"><figcaption>Figure 46 · Schema extended (ms-Mcs-AdmPwd, ms-Mcs-AdmPwdExpirationTime) and Schema Admins emptied again</figcaption></figure></div>
+  <div class="figrow"><figure><img src="img/laps-gpo1.jpg" alt="GPO: Enable local admin password management" loading="lazy"><figcaption>Figure 47 · GPO: Enable local admin password management</figcaption></figure><figure><img src="img/laps-gpo2.jpg" alt="GPO: password complexity on all four sets, 14 characters, 30 days" loading="lazy"><figcaption>Figure 48 · GPO: password complexity on all four sets, 14 characters, 30 days</figcaption></figure></div>
+  <p>The only computer in the domain today is the DC, which has no local administrator account, so there is no OU to delegate yet. The schema and GPO are ready: LAPS applies as soon as a workstation joins the domain.</p>
+  <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/laps-computers.jpg" alt="Computers in lab.local: only SRV-VDC, in OU=Domain Controllers" loading="lazy"><figcaption>Figure 49 · Computers in lab.local: only SRV-VDC, in OU=Domain Controllers</figcaption></figure></figure>
+ </div>
+</div></section>
+
+<section class="band alt" id="compare"><div class="wrap">
+ <h2>Post-remediation score comparison: 50 → 13</h2>
+ <p>Run 2 used the same engine on the same day. Privileged Accounts and Stale Objects fell to 0, Anomalies to 13: the Domain Risk Level is now <b>13/100</b>, below the target of 30.</p>
+ <div class="fig" role="img" aria-label="Score per indicator before and after remediation">
+<svg viewBox="0 0 1100 330" xmlns="http://www.w3.org/2000/svg">
+ <line x1="170" y1="20" x2="170" y2="290" stroke="var(--rule)"/>
+ <g font-size="13" fill="var(--mute)"><text x="170" y="312" text-anchor="middle">0</text><text x="430" y="312" text-anchor="middle">30</text><text x="603" y="312" text-anchor="middle">50</text><text x="1037" y="312" text-anchor="middle">100</text></g>
+ <line x1="430" y1="20" x2="430" y2="290" stroke="var(--red)" stroke-dasharray="5 5"/><text x="436" y="34" font-size="12.5" style="fill:var(--red)">target &lt; 30</text>
+ <g font-size="14" font-weight="600"><text x="160" y="58" text-anchor="end">Domain Risk</text><text x="160" y="118" text-anchor="end">Stale Objects</text><text x="160" y="178" text-anchor="end">Privileged</text><text x="160" y="238" text-anchor="end">Trusts</text><text x="160" y="282" text-anchor="end">Anomalies</text></g>
+ <rect x="170" y="40" width="433" height="14" rx="3" fill="var(--och)"/><text x="611" y="52" font-size="13">50</text>
+ <rect x="170" y="58" width="113" height="14" rx="3" fill="var(--grn)"/><text x="291" y="70" font-size="13">13</text>
+ <rect x="170" y="100" width="130" height="14" rx="3" fill="var(--och)"/><text x="308" y="112" font-size="13">15</text>
+ <rect x="170" y="118" width="3" height="14" fill="var(--grn)"/><text x="181" y="130" font-size="13">0</text>
+ <rect x="170" y="160" width="433" height="14" rx="3" fill="var(--och)"/><text x="611" y="172" font-size="13">50</text>
+ <rect x="170" y="178" width="3" height="14" fill="var(--grn)"/><text x="181" y="190" font-size="13">0</text>
+ <rect x="170" y="220" width="3" height="14" fill="var(--och)"/><text x="181" y="232" font-size="13">0</text>
+ <rect x="170" y="238" width="3" height="14" fill="var(--grn)"/><text x="181" y="250" font-size="13">0</text>
+ <rect x="170" y="264" width="416" height="12" rx="3" fill="var(--och)"/><text x="594" y="275" font-size="13">48</text>
+ <rect x="170" y="278" width="113" height="12" rx="3" fill="var(--grn)"/><text x="291" y="289" font-size="13">13</text>
+</svg></div>
+ <div class="legend"><span><i style="background:var(--och)"></i>Run 1, after Phase 1</span><span><i style="background:var(--grn)"></i>Run 2, after the fixes</span></div>
+ <div class="scroll" style="margin-top:18px"><table class="stack"><thead><tr><th>Run</th><th>Changes before the run</th><th>Stale</th><th>Privileged</th><th>Trusts</th><th>Anomalies</th><th>Domain Risk</th></tr></thead><tbody>
+<tr><td data-l="Run">1</td><td data-l="Changes before the run">Phase 1: NTLMv2, audit policy, password policies + PSO, SMBv1 and RC4 off</td><td data-l="Stale">15</td><td data-l="Privileged">50</td><td data-l="Trusts">0</td><td data-l="Anomalies">48</td><td data-l="Domain Risk"><b class="c-och">50</b></td></tr>
+<tr><td data-l="Run">2</td><td data-l="Changes before the run">Fix batches 1 to 4: quota, subnet, Recycle Bin, Schema Admins, spooler, delegation, Protected Users, advanced audit, LAPS</td><td data-l="Stale">0</td><td data-l="Privileged">0</td><td data-l="Trusts">0</td><td data-l="Anomalies">13</td><td data-l="Domain Risk"><b class="c-grn">13</b></td></tr>
+<tr><td data-l="Run">Δ</td><td data-l="Changes before the run">Reduction</td><td data-l="Stale">−15</td><td data-l="Privileged">−50</td><td data-l="Trusts">0</td><td data-l="Anomalies">−35</td><td data-l="Domain Risk"><b>−37 (−74 %)</b></td></tr>
+</tbody></table></div>
+ <div class="figrow"><figure><img src="img/r1-indicators.jpg" alt="Before: run 1, Domain Risk Level 50/100" loading="lazy"><figcaption>Figure 50 · Before: run 1, Domain Risk Level 50/100</figcaption></figure><figure><img src="img/r2-indicators.jpg" alt="After: run 2, Domain Risk Level 13/100" loading="lazy"><figcaption>Figure 51 · After: run 2, Domain Risk Level 13/100</figcaption></figure></div>
+ <div class="figrow"><figure><img src="img/r1-riskmodel.jpg" alt="Before: risk model with orange cells" loading="lazy"><figcaption>Figure 52 · Before: risk model with orange cells</figcaption></figure><figure><img src="img/r2-riskmodel.jpg" alt="After: no orange cell left, only blue and yellow" loading="lazy"><figcaption>Figure 53 · After: no orange cell left, only blue and yellow</figcaption></figure></div>
+ <h3>What is left in run 2</h3>
+ <p>Four rules still score, for 13 points in total. All are medium or low and are in the P3 part of the plan. Everything else in run 2 is informative.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Rule</th><th>Points</th><th>Decision</th></tr></thead><tbody>
+<tr><td data-l="Rule">A-HardenedPaths</td><td data-l="Points">5</td><td data-l="Decision">Planned GPO fix</td></tr>
+<tr><td data-l="Rule">A-NotEnoughDC</td><td data-l="Points">5</td><td data-l="Decision">Accepted for the lab (PingCastle itself says this rule can be ignored in labs)</td></tr>
+<tr><td data-l="Rule">A-PreWin2000Other</td><td data-l="Points">2</td><td data-l="Decision">Planned clean-up</td></tr>
+<tr><td data-l="Rule">A-WeakRSARootCert2</td><td data-l="Points">1</td><td data-l="Decision">Planned certificate renewal</td></tr>
+</tbody></table></div>
+ <div class="figrow"><figure><img src="img/r2-anomalies.jpg" alt="Run 2, Anomalies 13/100: the four remaining scored rules" loading="lazy"><figcaption>Figure 54 · Run 2, Anomalies 13/100: the four remaining scored rules</figcaption></figure><figure><img src="img/r2-informative.jpg" alt="Run 2: the rest are informative rules only" loading="lazy"><figcaption>Figure 55 · Run 2: the rest are informative rules only</figcaption></figure></div>
+</div></section>
+
+<section class="band" id="compliance"><div class="wrap">
+ <h2>Compliance: each measure linked to the frameworks named in the statement</h2>
+ <p>The lab asks to evaluate compliance against protocols and standards. The table maps what we changed to the ISO/IEC 27001:2022 Annex A controls and to GDPR, and states the protocol it hardens.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Measure</th><th>Protocol</th><th>ISO 27001:2022 Annex A</th><th>GDPR</th></tr></thead><tbody>
+<tr><td data-l="Measure">NTLMv2 only, LM hash not stored</td><td data-l="Protocol">NTLM</td><td data-l="ISO 27001:2022 Annex A">8.5 Secure authentication</td><td data-l="GDPR">Art. 32, security of processing</td></tr>
+<tr><td data-l="Measure">Kerberos AES only, RC4 and DES off</td><td data-l="Protocol">Kerberos</td><td data-l="ISO 27001:2022 Annex A">8.24 Use of cryptography · 8.5</td><td data-l="GDPR">Art. 32</td></tr>
+<tr><td data-l="Measure">SMBv1 off, spooler off on the DC</td><td data-l="Protocol">SMB, RPC</td><td data-l="ISO 27001:2022 Annex A">8.9 Configuration management · 8.8 Technical vulnerabilities</td><td data-l="GDPR">Art. 32</td></tr>
+<tr><td data-l="Measure">Password policy, 16-character PSO for admins</td><td data-l="Protocol">—</td><td data-l="ISO 27001:2022 Annex A">5.17 Authentication information</td><td data-l="GDPR">Art. 32</td></tr>
+<tr><td data-l="Measure">Protected Users, no delegation, empty Schema Admins</td><td data-l="Protocol">Kerberos</td><td data-l="ISO 27001:2022 Annex A">8.2 Privileged access rights · 5.15 Access control</td><td data-l="GDPR">Art. 25, data protection by design</td></tr>
+<tr><td data-l="Measure">LAPS, MachineAccountQuota = 0</td><td data-l="Protocol">LDAP</td><td data-l="ISO 27001:2022 Annex A">5.18 Access rights · 8.2</td><td data-l="GDPR">Art. 32</td></tr>
+<tr><td data-l="Measure">Audit policy, SACL, advanced audit</td><td data-l="Protocol">—</td><td data-l="ISO 27001:2022 Annex A">8.15 Logging · 8.16 Monitoring activities</td><td data-l="GDPR">Art. 33, breach detection and notification</td></tr>
+<tr><td data-l="Measure">Recycle Bin, snapshots</td><td data-l="Protocol">—</td><td data-l="ISO 27001:2022 Annex A">8.13 Information backup</td><td data-l="GDPR">Art. 32(1)(c), restore availability</td></tr>
+<tr><td data-l="Measure">midPoint over LDAPS 636 (Lab 2)</td><td data-l="Protocol">LDAP over TLS</td><td data-l="ISO 27001:2022 Annex A">8.24 Use of cryptography</td><td data-l="GDPR">Art. 32</td></tr>
+</tbody></table></div>
+ <p style="margin-top:14px">SAML and HIPAA from the statement do not apply to this perimeter: no federation is set up yet (Keycloak comes in a later lab) and the lab holds no health data.</p>
+</div></section>
+
+<section class="band alt" id="issues"><div class="wrap">
+ <h2>Problems met and how we solved them</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody>
+<tr><td data-l="Symptom">No 5136–5141 events, although auditpol showed Directory Service Changes on</td><td data-l="Cause">The directory service kept its old audit state until restart; 4662 and 4727/4730 were already logged</td><td data-l="Fix">Restarted the DC; the test then produced 5137, 5136, 5139 and 5141</td></tr>
+<tr><td data-l="Symptom">First event query showed only 4672</td><td data-l="Cause">4672 is written at every admin logon and filled the 20 results</td><td data-l="Fix">Queried 5136–5141 and 4672 separately</td></tr>
+<tr><td data-l="Symptom"><code>Update-LapsADSchema</code> not recognized</td><td data-l="Cause">Windows LAPS arrived with the April 2023 update, not installed on the DC</td><td data-l="Fix">Installed Microsoft LAPS (AdmPwd.PS) instead</td></tr>
+<tr><td data-l="Symptom">Schema update needs Schema Admins, just emptied</td><td data-l="Cause">P-SchemaAdmin fix</td><td data-l="Fix">Temporary membership, new sign-in, update, removal</td></tr>
+<tr><td data-l="Symptom">Risk that Protected Users breaks midPoint</td><td data-l="Cause">Protected Users refuses NTLM</td><td data-l="Fix">Tested right after: midPoint binds over LDAPS and stayed green</td></tr>
+</tbody></table></div>
+ <h3>Choices that differ from the statement</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Statement</th><th>Our lab</th><th>Reason</th></tr></thead><tbody>
+<tr><td data-l="Statement">PingCastle 3.0.0.3 (screenshots)</td><td data-l="Our lab">PingCastle Community Edition, engine 4.1.2.0</td><td data-l="Reason">Current free version, now published by Netwrix; it checks more rules</td></tr>
+<tr><td data-l="Statement">Open-AudIT, PingCastle, PurpleKnight</td><td data-l="Our lab">PingCastle</td><td data-l="Reason">The deliverable asks for PingCastle results</td></tr>
+<tr><td data-l="Statement">Fine-grained policy for OU=Privileged</td><td data-l="Our lab">PSO on the shadow group GG_Privileged</td><td data-l="Reason">AD applies a PSO to users or global groups only, never to an OU</td></tr>
+<tr><td data-l="Statement">Audit Policy (basic)</td><td data-l="Our lab">Basic policy in Phase 1, Advanced Audit Policy in Phase 2</td><td data-l="Reason">PingCastle checks the advanced subcategories; once defined, they replace the basic policy</td></tr>
+<tr><td data-l="Statement">LAPS</td><td data-l="Our lab">Microsoft LAPS instead of Windows LAPS</td><td data-l="Reason">Windows LAPS not present without the April 2023 update</td></tr>
+</tbody></table></div>
+ <h3>Evidence of the troubleshooting</h3>
+ <div class="figrow"><figure><img src="img/iss-noevents.jpg" alt="Before the restart: no 5136–5141 event found" loading="lazy"><figcaption>Figure 56 · Before the restart: no 5136–5141 event found</figcaption></figure><figure><img src="img/iss-counts.jpg" alt="Events present in the log: 4662 and 4727/4730, but no 5136" loading="lazy"><figcaption>Figure 57 · Events present in the log: 4662 and 4727/4730, but no 5136</figcaption></figure></div>
+ <div class="figrow"><figure><img src="img/iss-4662.jpg" alt="Event 4662: the DELETE on the test group was audited, so the SACL worked" loading="lazy"><figcaption>Figure 58 · Event 4662: the DELETE on the test group was audited, so the SACL worked</figcaption></figure><figure><img src="img/iss-nolaps.jpg" alt="Windows LAPS cmdlets missing on the DC" loading="lazy"><figcaption>Figure 59 · Windows LAPS cmdlets missing on the DC</figcaption></figure></div>
+</div></section>
+
+<footer class="band top"><div class="wrap">IAM project · Lab 3 Directory Security Audit · Group G2 · ESPRIT 4CCE19 2026–2027</div></footer>
+
+<script>
+{
+ const root = document.documentElement;
+ const setT = t => { root.dataset.theme = t; document.getElementById('tlab').textContent = t === 'dark' ? 'Day mode' : 'Night mode'; document.getElementById('tico').textContent = t === 'dark' ? '☀' : '☾'; };
+ let saved = null; try { saved = localStorage.getItem('iam-theme'); } catch (e) {}
+ setT(saved === 'dark' ? 'dark' : 'light');
+ document.getElementById('theme').addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; setT(t); try { localStorage.setItem('iam-theme', t); } catch (e) {} });
+ for (const b of document.querySelectorAll('button[data-copy]')) {
+  b.addEventListener('click', async () => {
+   const t = document.getElementById(b.dataset.copy).textContent;
+   try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Select and copy'; }
+   setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+  });
+ }
+}
+</script>
+</body>
+</html>
