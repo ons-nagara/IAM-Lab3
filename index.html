@@ -126,6 +126,8 @@ footer{font-size:14px;color:var(--mute)}
 }
 #vulns td:nth-child(2) code{white-space:nowrap}
 @media print{.top .lead{font-size:15px;margin-top:10px}.top .meta{margin-top:10px}.kpis{margin-top:12px}.kpi{padding:10px 12px}.top h3{margin-top:14px!important}.top table{font-size:12.5px}.top th,.top td{padding:5px 8px}}
+.printonly{display:none}
+@media print{.printonly{display:block}}
 </style>
 </head>
 <body>
@@ -144,8 +146,8 @@ footer{font-size:14px;color:var(--mute)}
   <div class="kpi m"><b>8 / 8 high findings fixed</b><span>Delegation, Protected Users, Schema Admins, Recycle Bin, machine quota, spooler, DC audit policy, LAPS</span></div>
   <div class="kpi j"><b>4 / 4 hardening measures</b><span>NTLMv2 only, audit policy, password policies with a 16-character PSO, SMBv1 and RC4 disabled</span></div>
  </div>
- <h3 style="margin-top:30px">What the statement asks for, and where to find it</h3>
- <div class="scroll" style="text-align:left;max-width:900px;margin:10px auto 0"><table class="stack"><thead><tr><th>Required in the report</th><th>Section</th><th>In short</th></tr></thead><tbody>
+ <h3 class="printonly" style="margin-top:30px">What the statement asks for, and where to find it</h3>
+ <div class="scroll printonly" style="text-align:left;max-width:900px;margin:10px auto 0"><table class="stack"><thead><tr><th>Required in the report</th><th>Section</th><th>In short</th></tr></thead><tbody>
 <tr><td data-l="Required">Audit results from PingCastle</td><td data-l="Section"><a href="#audit">Initial audit</a></td><td data-l="In short">Run 1 report: indicators, risk model, rules matched</td></tr>
 <tr><td data-l="Required">Initial security score and risk level</td><td data-l="Section"><a href="#audit">Initial audit</a></td><td data-l="In short">Domain Risk Level 50/100, major risks present</td></tr>
 <tr><td data-l="Required">Identified vulnerabilities (categorized)</td><td data-l="Section"><a href="#vulns">Vulnerabilities</a></td><td data-l="In short">13 scored rules sorted by PingCastle category and severity</td></tr>
