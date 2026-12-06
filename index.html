@@ -114,6 +114,18 @@ footer{font-size:14px;color:var(--mute)}
 
 .sev.h{background:var(--redt);color:var(--red)}.sev.m{background:var(--ocht);color:var(--och)}.sev.lo{background:var(--bluet);color:var(--blue)}.sev.i{background:var(--panel);color:var(--mute)}
 .grid3 .card p{line-height:1.55}
+
+@media print{
+ .qa,.scen,.scroll{break-inside:auto}
+ .figrow,figure,.kpis,.grid3 .card,.codehead+pre{break-inside:avoid}
+ .codehead{break-after:avoid}
+ h2,h3{break-after:avoid}
+ table{break-inside:auto}thead{display:table-header-group}
+ .fig svg{max-height:120mm}
+ .grid3{display:block}.grid3 .card{margin-bottom:10px}
+}
+#vulns td:nth-child(2) code{white-space:nowrap}
+@media print{.top .lead{font-size:15px;margin-top:10px}.top .meta{margin-top:10px}.kpis{margin-top:12px}.kpi{padding:10px 12px}.top h3{margin-top:14px!important}.top table{font-size:12.5px}.top th,.top td{padding:5px 8px}}
 </style>
 </head>
 <body>
@@ -132,6 +144,15 @@ footer{font-size:14px;color:var(--mute)}
   <div class="kpi m"><b>8 / 8 high findings fixed</b><span>Delegation, Protected Users, Schema Admins, Recycle Bin, machine quota, spooler, DC audit policy, LAPS</span></div>
   <div class="kpi j"><b>4 / 4 hardening measures</b><span>NTLMv2 only, audit policy, password policies with a 16-character PSO, SMBv1 and RC4 disabled</span></div>
  </div>
+ <h3 style="margin-top:30px">What the statement asks for, and where to find it</h3>
+ <div class="scroll" style="text-align:left;max-width:900px;margin:10px auto 0"><table class="stack"><thead><tr><th>Required in the report</th><th>Section</th><th>In short</th></tr></thead><tbody>
+<tr><td data-l="Required">Audit results from PingCastle</td><td data-l="Section"><a href="#audit">Initial audit</a></td><td data-l="In short">Run 1 report: indicators, risk model, rules matched</td></tr>
+<tr><td data-l="Required">Initial security score and risk level</td><td data-l="Section"><a href="#audit">Initial audit</a></td><td data-l="In short">Domain Risk Level 50/100, major risks present</td></tr>
+<tr><td data-l="Required">Identified vulnerabilities (categorized)</td><td data-l="Section"><a href="#vulns">Vulnerabilities</a></td><td data-l="In short">13 scored rules sorted by PingCastle category and severity</td></tr>
+<tr><td data-l="Required">Risk analysis and potential impact</td><td data-l="Section"><a href="#risk">Risk analysis</a></td><td data-l="In short">Attack scenario and impact for every scored finding</td></tr>
+<tr><td data-l="Required">Remediation plan: recommended actions and priority levels</td><td data-l="Section"><a href="#plan">Remediation</a></td><td data-l="In short">Action per finding, priority P1 to P3, done or planned</td></tr>
+<tr><td data-l="Required">Post-remediation score comparison</td><td data-l="Section"><a href="#compare">Comparison</a></td><td data-l="In short">50 → 13 (−74 %), indicator by indicator</td></tr>
+</tbody></table></div>
 </div></header>
 
 <nav aria-label="Sections"><div class="scroll">
@@ -326,12 +347,22 @@ Rename-Item .\ad_hc_lab.local.xml  ad_hc_lab.local_run1.xml</pre>
  </div>
  <h3>Risk matrix of the high findings (before remediation)</h3>
  <div class="scroll"><table class="stack"><thead><tr><th>Finding</th><th>Confidentiality</th><th>Integrity</th><th>Availability</th><th>Overall risk</th></tr></thead><tbody>
-<tr><td data-l="Finding">A-DC-Spooler</td><td data-l="Confidentiality">High</td><td data-l="Integrity">High</td><td data-l="Availability">Medium</td><td data-l="Overall risk"><span class="chip sev h">Critical path</span></td></tr>
+<tr><td data-l="Finding">A-DC-Spooler</td><td data-l="Confidentiality">High</td><td data-l="Integrity">High</td><td data-l="Availability">Medium</td><td data-l="Overall risk"><span class="chip sev h">High</span></td></tr>
 <tr><td data-l="Finding">P-Delegated / P-ProtectedUsers</td><td data-l="Confidentiality">High</td><td data-l="Integrity">High</td><td data-l="Availability">Medium</td><td data-l="Overall risk"><span class="chip sev h">High</span></td></tr>
 <tr><td data-l="Finding">S-ADRegistration</td><td data-l="Confidentiality">Medium</td><td data-l="Integrity">High</td><td data-l="Availability">Low</td><td data-l="Overall risk"><span class="chip sev h">High</span></td></tr>
 <tr><td data-l="Finding">A-LAPS-Not-Installed</td><td data-l="Confidentiality">High</td><td data-l="Integrity">Medium</td><td data-l="Availability">Low</td><td data-l="Overall risk"><span class="chip sev h">High</span></td></tr>
 <tr><td data-l="Finding">A-AuditDC</td><td data-l="Confidentiality">Medium</td><td data-l="Integrity">Medium</td><td data-l="Availability">Low</td><td data-l="Overall risk"><span class="chip sev m">Medium</span></td></tr>
 <tr><td data-l="Finding">P-SchemaAdmin / P-RecycleBin</td><td data-l="Confidentiality">Low</td><td data-l="Integrity">High</td><td data-l="Availability">High</td><td data-l="Overall risk"><span class="chip sev m">Medium</span></td></tr>
+</tbody></table></div>
+
+ <h3>Medium and low findings</h3>
+ <p>These do not open a direct path to domain takeover, but each one still has a cost if left alone.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Finding</th><th>What could happen</th><th>Impact</th><th>Likelihood</th></tr></thead><tbody>
+<tr><td data-l="Finding">A-HardenedPaths</td><td data-l="What could happen">An attacker in the middle of the network serves fake SYSVOL or NETLOGON content, so clients run a modified logon script or GPO (MS15-011)</td><td data-l="Impact">High: code runs on every client</td><td data-l="Likelihood">Low, needs a position on the network</td></tr>
+<tr><td data-l="Finding">A-NotEnoughDC</td><td data-l="What could happen">SRV-VDC goes down and nobody can log on, apply a GPO or reach midPoint provisioning</td><td data-l="Impact">High on availability</td><td data-l="Likelihood">Medium: one crash or one bad update is enough</td></tr>
+<tr><td data-l="Finding">S-DC-SubnetMissing</td><td data-l="What could happen">Clients outside a declared subnet cannot find their site, so they may pick a far DC or apply site GPOs wrongly</td><td data-l="Impact">Low, slower and less predictable logons</td><td data-l="Likelihood">Medium in a real network</td></tr>
+<tr><td data-l="Finding">A-PreWin2000Other</td><td data-l="What could happen">Extra members of this legacy group can read attributes of users and groups, which helps an attacker map the domain</td><td data-l="Impact">Low, reconnaissance only</td><td data-l="Likelihood">Medium</td></tr>
+<tr><td data-l="Finding">A-WeakRSARootCert2</td><td data-l="What could happen">A trusted certificate with a short RSA key gets easier to break over the years, weakening trust in TLS and LDAPS</td><td data-l="Impact">Medium on confidentiality</td><td data-l="Likelihood">Low today</td></tr>
 </tbody></table></div>
 </div></section>
 
@@ -448,20 +479,26 @@ Get-ADGroupMember &quot;Schema Admins&quot;</pre>
 </div></section>
 
 <section class="band" id="compliance"><div class="wrap">
- <h2>Compliance: each measure linked to the frameworks named in the statement</h2>
- <p>The lab asks to evaluate compliance against protocols and standards. The table maps what we changed to the ISO/IEC 27001:2022 Annex A controls and to GDPR, and states the protocol it hardens.</p>
- <div class="scroll"><table class="stack"><thead><tr><th>Measure</th><th>Protocol</th><th>ISO 27001:2022 Annex A</th><th>GDPR</th></tr></thead><tbody>
-<tr><td data-l="Measure">NTLMv2 only, LM hash not stored</td><td data-l="Protocol">NTLM</td><td data-l="ISO 27001:2022 Annex A">8.5 Secure authentication</td><td data-l="GDPR">Art. 32, security of processing</td></tr>
-<tr><td data-l="Measure">Kerberos AES only, RC4 and DES off</td><td data-l="Protocol">Kerberos</td><td data-l="ISO 27001:2022 Annex A">8.24 Use of cryptography · 8.5</td><td data-l="GDPR">Art. 32</td></tr>
-<tr><td data-l="Measure">SMBv1 off, spooler off on the DC</td><td data-l="Protocol">SMB, RPC</td><td data-l="ISO 27001:2022 Annex A">8.9 Configuration management · 8.8 Technical vulnerabilities</td><td data-l="GDPR">Art. 32</td></tr>
-<tr><td data-l="Measure">Password policy, 16-character PSO for admins</td><td data-l="Protocol">—</td><td data-l="ISO 27001:2022 Annex A">5.17 Authentication information</td><td data-l="GDPR">Art. 32</td></tr>
-<tr><td data-l="Measure">Protected Users, no delegation, empty Schema Admins</td><td data-l="Protocol">Kerberos</td><td data-l="ISO 27001:2022 Annex A">8.2 Privileged access rights · 5.15 Access control</td><td data-l="GDPR">Art. 25, data protection by design</td></tr>
-<tr><td data-l="Measure">LAPS, MachineAccountQuota = 0</td><td data-l="Protocol">LDAP</td><td data-l="ISO 27001:2022 Annex A">5.18 Access rights · 8.2</td><td data-l="GDPR">Art. 32</td></tr>
-<tr><td data-l="Measure">Audit policy, SACL, advanced audit</td><td data-l="Protocol">—</td><td data-l="ISO 27001:2022 Annex A">8.15 Logging · 8.16 Monitoring activities</td><td data-l="GDPR">Art. 33, breach detection and notification</td></tr>
-<tr><td data-l="Measure">Recycle Bin, snapshots</td><td data-l="Protocol">—</td><td data-l="ISO 27001:2022 Annex A">8.13 Information backup</td><td data-l="GDPR">Art. 32(1)(c), restore availability</td></tr>
-<tr><td data-l="Measure">midPoint over LDAPS 636 (Lab 2)</td><td data-l="Protocol">LDAP over TLS</td><td data-l="ISO 27001:2022 Annex A">8.24 Use of cryptography</td><td data-l="GDPR">Art. 32</td></tr>
+ <h2>Compliance: the six references listed in the statement</h2>
+ <p>The audit diagram in the statement names six references for the compliance step. Not all of them apply to our lab, so we went through them one by one.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Reference</th><th>Applies here?</th><th>What we found or changed</th></tr></thead><tbody>
+<tr><td data-l="Reference"><b>Kerberos</b></td><td data-l="Applies here?">Yes</td><td data-l="What we found or changed">RC4 and DES are off, tickets are AES-256 only (<code>0x7ffffff8</code>). Admins are in Protected Users, so their tickets cannot be delegated. Events 4768 and 4769 are now logged on the DC.</td></tr>
+<tr><td data-l="Reference"><b>LDAP</b></td><td data-l="Applies here?">Yes</td><td data-l="What we found or changed">midPoint reaches AD over LDAPS 636 only (Lab 2). PingCastle still notes that LDAPS accepts TLS 1.0/1.1 and that anonymous rootDSE binding is on: both are in the P3 part of the plan.</td></tr>
+<tr><td data-l="Reference"><b>SAML</b></td><td data-l="Applies here?">Not yet</td><td data-l="What we found or changed">There is no federation in the domain today. Keycloak comes in a later lab, and SAML will be checked then.</td></tr>
+<tr><td data-l="Reference"><b>ISO 27001</b></td><td data-l="Applies here?">Yes</td><td data-l="What we found or changed">Our measures cover the Annex A controls in the table below.</td></tr>
+<tr><td data-l="Reference"><b>GDPR</b></td><td data-l="Applies here?">Partly</td><td data-l="What we found or changed">The lab only holds test identities. The same setup with real employees would fall under Art. 32 (security of processing), and the audit logs are what makes Art. 33 possible: spotting a breach and reporting it within 72 hours.</td></tr>
+<tr><td data-l="Reference"><b>HIPAA</b></td><td data-l="Applies here?">No</td><td data-l="What we found or changed">US health-data law; the lab holds no health data.</td></tr>
 </tbody></table></div>
- <p style="margin-top:14px">SAML and HIPAA from the statement do not apply to this perimeter: no federation is set up yet (Keycloak comes in a later lab) and the lab holds no health data.</p>
+ <h3>ISO 27001:2022 controls covered by the lab</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Annex A control</th><th>Covered by</th></tr></thead><tbody>
+<tr><td data-l="Control">5.17 Authentication information</td><td data-l="Covered by">Domain password policy (12 characters) and PSO_Privileged (16 characters)</td></tr>
+<tr><td data-l="Control">8.2 Privileged access rights</td><td data-l="Covered by">Protected Users, no delegation for admins, Schema Admins empty, MachineAccountQuota 0, LAPS</td></tr>
+<tr><td data-l="Control">8.5 Secure authentication</td><td data-l="Covered by">NTLMv2 only, Kerberos AES only</td></tr>
+<tr><td data-l="Control">8.8 Management of technical vulnerabilities</td><td data-l="Covered by">PingCastle scan before and after the fixes</td></tr>
+<tr><td data-l="Control">8.9 Configuration management</td><td data-l="Covered by">All settings pushed by the Default Domain Policy and checked with gpresult</td></tr>
+<tr><td data-l="Control">8.13 Information backup</td><td data-l="Covered by">AD Recycle Bin, VM snapshots before and after the lab</td></tr>
+<tr><td data-l="Control">8.15 Logging · 8.16 Monitoring activities</td><td data-l="Covered by">Audit policy, SACL on the domain, 17 advanced subcategories on the DC</td></tr>
+</tbody></table></div>
 </div></section>
 
 <section class="band alt" id="issues"><div class="wrap">
